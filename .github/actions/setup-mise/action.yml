@@ -1,0 +1,71 @@
+name: Setup mise
+description: Install mise and tools with retries
+inputs:
+  install:
+    description: Run mise install
+    default: "true"
+  install_args:
+    description: Arguments for mise install
+    default: ""
+  cache:
+    description: Read and write the tool cache
+    default: "true"
+  working_directory:
+    description: Directory where mise runs
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # The mise release is the soft min_version in .mise/config.toml, so CI
+    # and a local mise move together and callers cannot pin another release.
+    - name: Read the mise release
+      id: release
+      shell: bash
+      run: |
+        release=$(sed -n 's/^min_version[[:space:]]*=[[:space:]]*{[[:space:]]*soft[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$GITHUB_WORKSPACE/.mise/config.toml")
+        if [[ ! "$release" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error file=.mise/config.toml::expected min_version = { soft = \"<release>\" }, found '$release'"
+          exit 1
+        fi
+        echo "version=$release" >> "$GITHUB_OUTPUT"
+    # Caller step env (including MISE_GO_SET_*) is inherited by all attempts.
+    - name: Install mise (attempt 1)
+      id: attempt1
+      continue-on-error: true
+      uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # ratchet:jdx/mise-action@v5
+      with:
+        version: ${{ steps.release.outputs.version }}
+        install: ${{ inputs.install }}
+        install_args: ${{ inputs.install_args }}
+        cache: ${{ inputs.cache }}
+        working_directory: ${{ inputs.working_directory }}
+    - name: Wait before attempt 2
+      if: steps.attempt1.outcome == 'failure'
+      shell: bash
+      run: sleep 15
+    - name: Install mise (attempt 2)
+      id: attempt2
+      if: steps.attempt1.outcome == 'failure'
+      continue-on-error: true
+      uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # ratchet:jdx/mise-action@v5
+      with:
+        version: ${{ steps.release.outputs.version }}
+        install: ${{ inputs.install }}
+        install_args: ${{ inputs.install_args }}
+        cache: ${{ inputs.cache }}
+        working_directory: ${{ inputs.working_directory }}
+    - name: Wait before attempt 3
+      if: steps.attempt2.outcome == 'failure'
+      shell: bash
+      run: sleep 15
+    - name: Install mise (attempt 3)
+      id: attempt3
+      if: steps.attempt2.outcome == 'failure'
+      uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # ratchet:jdx/mise-action@v5
+      with:
+        version: ${{ steps.release.outputs.version }}
+        install: ${{ inputs.install }}
+        install_args: ${{ inputs.install_args }}
+        cache: ${{ inputs.cache }}
+        working_directory: ${{ inputs.working_directory }}

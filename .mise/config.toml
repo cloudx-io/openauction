@@ -1,6 +1,9 @@
 monorepo_root = true
-# minimum_release_age below needs mise 2026.4.22+; older mise ignores it
-min_version = { soft = "2026.4.22" }
+# The mise release: .github/actions/setup-mise installs exactly this release in
+# CI, and a local mise older than it warns. Older releases write lock entries
+# that newer ones reject (2026.11.0 requires checksums). Keep the `soft` form,
+# which setup-mise parses. It also covers minimum_release_age (2026.4.22+).
+min_version = { soft = "2026.10.25" }
 
 [monorepo]
 config_roots = ["."]

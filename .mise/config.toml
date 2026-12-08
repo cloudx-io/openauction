@@ -4,6 +4,9 @@ min_version = { soft = "2026.4.22" }
 
 [monorepo]
 config_roots = ["."]
+# Keep each config root's lockfile next to its config. Left unset, mise
+# 2027.6.0 moves them into one mise.lock at the repo root.
+lockfile = false
 
 [settings]
 experimental = true

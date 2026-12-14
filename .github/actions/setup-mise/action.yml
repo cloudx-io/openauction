@@ -33,7 +33,7 @@ runs:
     - name: Install mise (attempt 1)
       id: attempt1
       continue-on-error: true
-      uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # ratchet:jdx/mise-action@v5
+      uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # ratchet:jdx/mise-action@v5
       with:
         version: ${{ steps.release.outputs.version }}
         install: ${{ inputs.install }}
@@ -48,7 +48,7 @@ runs:
       id: attempt2
       if: steps.attempt1.outcome == 'failure'
       continue-on-error: true
-      uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # ratchet:jdx/mise-action@v5
+      uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # ratchet:jdx/mise-action@v5
       with:
         version: ${{ steps.release.outputs.version }}
         install: ${{ inputs.install }}
@@ -62,7 +62,7 @@ runs:
     - name: Install mise (attempt 3)
       id: attempt3
       if: steps.attempt2.outcome == 'failure'
-      uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # ratchet:jdx/mise-action@v5
+      uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # ratchet:jdx/mise-action@v5
       with:
         version: ${{ steps.release.outputs.version }}
         install: ${{ inputs.install }}

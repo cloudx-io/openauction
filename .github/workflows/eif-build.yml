@@ -397,11 +397,11 @@ jobs:
           # already-built EIF artifact to ECR. It is the runner's architecture, not
           # the target EIF's, so it stays amd64 even for arm64 EIF builds (which are
           # built on the remote Nitro instance). Do not switch this to arm64.
-          VERSION="1.3.6"
+          VERSION="1.4.0"
           TARBALL="oras_${VERSION}_linux_amd64.tar.gz"
           # Checksum from the release's oras_${VERSION}_checksums.txt. Update
           # both together when bumping VERSION.
-          SHA256="66fb0ad7206f3f6fa77ed5b552049d364ccf4b50b1684554f731f76302b52ca0"
+          SHA256="d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1"
 
           # --fail so an HTTP error page is not silently written to the tarball
           # (a bad download used to surface much later as "gzip: stdin: not in
